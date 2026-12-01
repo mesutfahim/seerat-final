@@ -10,10 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -q "$(ls *.zip | head -1)"
+          ls seerat-final
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Build web app and copy into Android assets
+        working-directory: seerat-final
         run: |
           npm ci
           npm run build
@@ -28,9 +33,9 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build Debug APK
-        working-directory: android
+        working-directory: seerat-final/android
         run: gradle assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk seerat-khalifatul-umam.apk
+      - run: cp seerat-final/android/app/build/outputs/apk/debug/app-debug.apk seerat-khalifatul-umam.apk
       - uses: actions/upload-artifact@v4
         with:
           name: seerat-khalifatul-umam-apk
